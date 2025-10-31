@@ -42,42 +42,6 @@ class FeedPage(BasePage):
         # Убираем пробелы и преобразуем в число
         return int(counter_text.replace(" ", ""))
 
-    @allure.step("Получить список номеров заказов 'В работе'")
-    def get_in_progress_orders(self):
-        """
-        Получить список номеров заказов в работе
-        :return: список строк с номерами заказов
-        """
-        if not self.is_element_visible(FeedPageLocators.IN_PROGRESS_ORDERS, timeout=3):
-            return []
-        elements = self.find_elements(FeedPageLocators.IN_PROGRESS_ORDERS)
-        return [elem.text for elem in elements]
-
-    @allure.step("Проверить наличие заказа в ленте заказов")
-    def is_order_in_feed(self, order_number):
-        """
-        Проверить, находится ли заказ в ленте заказов
-        :param order_number: номер заказа (может быть int или str)
-        :return: True если заказ найден, False иначе
-        """
-        # Преобразуем номер в строку и добавляем ведущие нули
-        order_str = str(order_number).zfill(6)
-
-        # Пробуем найти заказ с форматированным номером
-        order_locator_formatted = (
-            By.XPATH,
-            FeedPageLocators.ORDER_NUMBER_TEMPLATE.format(order_str),
-        )
-        if self.is_element_visible(order_locator_formatted, timeout=5):
-            return True
-
-        # Если не нашли, пробуем без ведущих нулей
-        order_locator_plain = (
-            By.XPATH,
-            FeedPageLocators.ORDER_NUMBER_TEMPLATE.format(str(order_number)),
-        )
-        return self.is_element_visible(order_locator_plain, timeout=5)
-
     @allure.step("Ожидать появления заказа в ленте")
     def wait_for_order_in_feed(self, order_number, timeout=10):
         """
@@ -124,41 +88,6 @@ class FeedPage(BasePage):
             pass
 
         return False
-
-    @allure.step("Проверить наличие заказа в разделе 'В работе'")
-    def is_order_in_progress(self, order_number):
-        """
-        Проверить, находится ли заказ в разделе 'В работе'
-        :param order_number: номер заказа для проверки
-        :return: True если заказ найден, False иначе
-        """
-        order_locator = (
-            By.XPATH,
-            FeedPageLocators.ORDER_NUMBER_TEMPLATE.format(order_number),
-        )
-        return self.is_element_visible(order_locator, timeout=5)
-
-    @allure.step("Получить список номеров готовых заказов")
-    def get_done_orders(self):
-        """
-        Получить список номеров готовых заказов
-        :return: список строк с номерами заказов
-        """
-        if not self.is_element_visible(FeedPageLocators.DONE_ORDERS, timeout=3):
-            return []
-        elements = self.find_elements(FeedPageLocators.DONE_ORDERS)
-        return [elem.text for elem in elements]
-
-    @allure.step("Кликнуть на первый заказ в ленте")
-    def click_first_order(self):
-        """Кликнуть на первый заказ в ленте"""
-        self.click_element(FeedPageLocators.FIRST_ORDER)
-
-    @allure.step("Получить общее количество заказов в ленте")
-    def get_all_orders_count(self):
-        """Получить количество всех заказов в ленте"""
-        elements = self.find_elements(FeedPageLocators.ALL_ORDERS)
-        return len(elements)
 
     @allure.step("Обновить страницу ленты заказов")
     def refresh_feed_page(self):

@@ -30,32 +30,8 @@ class IngredientModalLocators:
         "//section[contains(@class, 'Modal_modal')]//img",
     )
 
-    # Характеристики ингредиента
-    CALORIES = (
-        By.XPATH,
-        "//p[text()='Калории,ккал']/following-sibling::p",
-    )
-    PROTEIN = (
-        By.XPATH,
-        "//p[text()='Белки, г']/following-sibling::p",
-    )
-    FAT = (
-        By.XPATH,
-        "//p[text()='Жиры, г']/following-sibling::p",
-    )
-    CARBOHYDRATES = (
-        By.XPATH,
-        "//p[text()='Углеводы, г']/following-sibling::p",
-    )
-
     # Кнопка закрытия (крестик)
     CLOSE_BUTTON = (
         By.CSS_SELECTOR,
         "section[class*='Modal_modal'] button[class*='close']",
-    )
-
-    # Overlay (подложка модального окна)
-    MODAL_OVERLAY = (
-        By.XPATH,
-        "//div[contains(@class, 'Modal_overlay')]",
     )

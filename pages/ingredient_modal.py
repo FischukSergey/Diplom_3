@@ -33,31 +33,6 @@ class IngredientModal(BasePage):
         """Закрыть модальное окно кликом по крестику"""
         self.click_element(IngredientModalLocators.CLOSE_BUTTON)
 
-    @allure.step("Кликнуть на overlay для закрытия")
-    def click_overlay(self):
-        """Закрыть модальное окно кликом по overlay"""
-        self.click_element(IngredientModalLocators.MODAL_OVERLAY)
-
-    @allure.step("Получить калории ингредиента")
-    def get_calories(self):
-        """Получить значение калорий"""
-        return self.get_text(IngredientModalLocators.CALORIES)
-
-    @allure.step("Получить белки ингредиента")
-    def get_protein(self):
-        """Получить значение белков"""
-        return self.get_text(IngredientModalLocators.PROTEIN)
-
-    @allure.step("Получить жиры ингредиента")
-    def get_fat(self):
-        """Получить значение жиров"""
-        return self.get_text(IngredientModalLocators.FAT)
-
-    @allure.step("Получить углеводы ингредиента")
-    def get_carbohydrates(self):
-        """Получить значение углеводов"""
-        return self.get_text(IngredientModalLocators.CARBOHYDRATES)
-
     @allure.step("Проверить наличие изображения ингредиента")
     def is_ingredient_image_visible(self):
         """Проверить, отображается ли изображение ингредиента"""
