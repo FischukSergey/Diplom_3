@@ -35,15 +35,11 @@ class MainPage(BasePage):
         Перетащить первый ингредиент в конструктор
         :param drag_and_drop_script: JavaScript для drag and drop
         """
-        import time
-
         self.drag_and_drop_js(
             MainPageLocators.FIRST_BUN,
             MainPageLocators.DROP_TARGET,
             drag_and_drop_script,
         )
-        # Небольшое ожидание для обновления счётчика
-        time.sleep(1)
 
     @allure.step("Получить значение счётчика первого ингредиента")
     def get_first_ingredient_counter(self):
@@ -72,6 +68,27 @@ class MainPage(BasePage):
         :return: текст счётчика
         """
         return self.get_text(MainPageLocators.FIRST_INGREDIENT_COUNTER)
+
+    @allure.step("Ожидать появления счётчика с нужным значением")
+    def wait_for_counter_value(self, expected_value, timeout=10):
+        """
+        Ожидать, что счётчик ингредиента примет нужное значение
+        :param expected_value: ожидаемое значение счётчика (строка)
+        :param timeout: максимальное время ожидания в секундах
+        :return: True если счётчик достиг нужного значения
+        """
+        from selenium.webdriver.support.ui import WebDriverWait
+        from selenium.webdriver.support import expected_conditions as EC
+
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                EC.text_to_be_present_in_element(
+                    MainPageLocators.FIRST_INGREDIENT_COUNTER, expected_value
+                )
+            )
+            return True
+        except Exception:
+            return False
 
     @allure.step("Проверить, что находимся на главной странице")
     def is_on_main_page(self):

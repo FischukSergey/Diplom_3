@@ -151,8 +151,6 @@ class TestMainFunctionality:
         3. Перетаскиваем ингредиент в конструктор
         4. Проверяем, что счётчик показывает правильное значение
         """
-        import time
-
         main_page = MainPage(driver)
 
         # Открываем главную страницу
@@ -167,15 +165,18 @@ class TestMainFunctionality:
         # Перетаскиваем ингредиент в конструктор
         main_page.drag_ingredient_to_constructor(drag_and_drop_js)
 
-        # Ждём обновления UI
-        time.sleep(2)
+        # Ожидаем, что счётчик примет значение "2" (для булки)
+        counter_appeared = main_page.wait_for_counter_value("2", timeout=10)
+        assert (
+            counter_appeared
+        ), "Счётчик не появился или не принял значение '2' в течение 10 секунд"
 
         # Проверяем, что счётчик отображается
         assert (
             main_page.is_ingredient_counter_visible()
         ), "Счётчик ингредиента не отображается после добавления"
 
-        # Получаем текст счётчика
+        # Получаем текст счётчика для финальной проверки
         counter_text = main_page.get_first_ingredient_counter_text()
 
         # Для булок счётчик увеличивается на 2 (верх и низ бургера)
