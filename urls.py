@@ -3,6 +3,12 @@
 BASE_URL = "https://stellarburgers.education-services.ru/"
 API_BASE_URL = "https://stellarburgers.education-services.ru/api"
 
+# Части URL для проверок
+URL_PARTS = {
+    "domain": "stellarburgers",
+    "feed": "feed",
+}
+
 # API эндпоинты
 API_ENDPOINTS = {
     "register": f"{API_BASE_URL}/auth/register",

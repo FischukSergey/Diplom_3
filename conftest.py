@@ -77,6 +77,9 @@ def browser_name(request):
 @pytest.fixture(scope="function")
 def driver(request, browser_name):
     """Фикстура для создания и закрытия WebDriver"""
+    # Добавляем информацию о браузере в Allure отчёт
+    allure.dynamic.parameter("Browser", browser_name.upper())
+
     # Создаем драйвер через фабрику
     driver = DriverFactory.get_driver(browser_name)
 

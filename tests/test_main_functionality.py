@@ -4,7 +4,7 @@ import allure
 from pages.main_page import MainPage
 from pages.feed_page import FeedPage
 from pages.ingredient_modal import IngredientModal
-from urls import PAGES
+from urls import PAGES, URL_PARTS
 
 
 @allure.feature("Основная функциональность")
@@ -39,8 +39,8 @@ class TestMainFunctionality:
 
         # Проверяем, что вернулись на главную страницу
         assert main_page.wait_for_url_contains(
-            "stellarburgers"
-        ), "URL не содержит ожидаемый адрес"
+            URL_PARTS["domain"]
+        ), f"URL не содержит '{URL_PARTS['domain']}'"
         assert main_page.is_on_main_page(), (
             "Не удалось вернуться на главную страницу " "после клика на 'Конструктор'"
         )
@@ -66,7 +66,9 @@ class TestMainFunctionality:
         main_page.click_feed_button()
 
         # Проверяем, что перешли на страницу ленты заказов
-        assert feed_page.wait_for_url_contains("feed"), "URL не содержит 'feed'"
+        assert feed_page.wait_for_url_contains(
+            URL_PARTS["feed"]
+        ), f"URL не содержит '{URL_PARTS['feed']}'"
         assert (
             feed_page.is_on_feed_page()
         ), "Не удалось перейти на страницу ленты заказов"

@@ -9,83 +9,32 @@
 - Работа с ингредиентами (модальные окна, счётчики)
 - Функциональность ленты заказов (счётчики, статусы заказов)
 
-### Базовый запуск
-
-По умолчанию тесты запускаются в Chrome:
-
-```bash
-pytest
-```
-
-### Запуск в конкретном браузере
-
-**Chrome:**
-```bash
-pytest --browser-name=chrome
-```
-
-**Firefox:**
-```bash
-pytest --browser-name=firefox
-```
-
-### Запуск конкретного файла с тестами
-
-```bash
-pytest tests/test_main_functionality.py
-pytest tests/test_order_feed.py
-```
-
-### Запуск конкретного теста
-
-```bash
-pytest tests/test_main_functionality.py::TestMainFunctionality::test_navigate_to_constructor
-```
-
-### Запуск с Allure отчётом
-
-```bash
-# Создать директорию для отчётов
-mkdir -p reports/allure-results
-
-# Запустить тесты с генерацией данных для Allure
-pytest --browser-name=chrome --alluredir=reports/allure-results
-
-# Открыть отчёт в браузере
-allure serve reports/allure-results
-```
-
 ### Запуск в нескольких браузерах
 
+В отчёте будет видно, в каком браузере прошёл каждый тест благодаря параметру "Browser":
+
 ```bash
-# Последовательно
+# Очистить старые результаты
+rm -rf reports/allure-results
+
+# Запустить для обоих браузеров последовательно
 pytest --browser-name=chrome --alluredir=reports/allure-results
 pytest --browser-name=firefox --alluredir=reports/allure-results
 
-# Просмотр общего отчёта
+# Просмотр объединённого отчёта (результаты обоих браузеров)
 allure serve reports/allure-results
 ```
 
-### Дополнительные опции
+**📁 Раздельные отчёты (если нужно):**
 
-**Подробный вывод:**
 ```bash
-pytest -v
-```
+# Для Chrome
+pytest --browser-name=chrome --alluredir=reports/chrome-results
+allure serve reports/chrome-results
 
-**Показать print-вывод:**
-```bash
-pytest -s
-```
-
-**Остановка на первой ошибке:**
-```bash
-pytest -x
-```
-
-**Запуск последних упавших тестов:**
-```bash
-pytest --lf
+# Для Firefox
+pytest --browser-name=firefox --alluredir=reports/firefox-results
+allure serve reports/firefox-results
 ```
 
 ## Описание тестов
@@ -115,7 +64,7 @@ pytest --lf
 
 ### Фабрика драйверов
 
-Используется паттерн "Фабрика" для создания драйверов браузеров в `conftest.py`, что обеспечивает
+Используется паттерн "Фабрика" для создания драйверов браузеров в `conftest.py`
 
 ### Drag-and-Drop через JavaScript
 
@@ -128,9 +77,8 @@ pytest --lf
 ### Поддержка ведущих нулей в номерах заказов
 
 Метод `is_order_in_feed()` автоматически обрабатывает номера заказов с ведущими нулями:
-- Если номер `12345`, пробует найти как `#012345` и `#12345`
-- Использует `zfill(6)` для форматирования до 6 цифр
-- Покрывает все варианты отображения номеров на странице
+- Использует `zfill(7)` для форматирования до 7 цифр
+
 
 ### Allure отчёты
 
@@ -139,23 +87,10 @@ pytest --lf
 - Автоматические скриншоты при падении тестов
 - Подробное описание каждого теста
 
-## Возможные проблемы
-
-### Тесты падают с TimeoutException
-- Увеличьте время implicit_wait в conftest.py
-- Проверьте скорость интернета
-
-### Drag-and-drop не работает
-- Убедитесь, что используется JavaScript для drag-and-drop (фикстура передается в тест)
-- В Firefox это обязательное требование
-
-### Локаторы не найдены
-- Структура сайта могла измениться
-- Проверьте актуальность локаторов через DevTools браузера
 
 ## Автор
 
-Сергей - Дипломный проект Яндекс.Практикум
+Сергей Фищук - Дипломный проект Яндекс.Практикум
 
 ## API Документация
 

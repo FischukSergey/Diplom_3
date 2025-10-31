@@ -31,9 +31,9 @@ wheels/
 .cache/
 
 # Allure
-allure-results/
-allure-report/
-reports/
+# allure-results/
+# allure-report/
+# reports/
 
 # IDE
 .idea/
@@ -51,3 +51,5 @@ claud.md
 .coverage
 htmlcov/
 coverage.xml
+
+run_all_browsers.sh
