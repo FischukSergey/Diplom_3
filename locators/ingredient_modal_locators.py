@@ -50,9 +50,8 @@ class IngredientModalLocators:
 
     # Кнопка закрытия (крестик)
     CLOSE_BUTTON = (
-        By.XPATH,
-        "//section[contains(@class, 'Modal_modal')]//button[contains(@class, "
-        "'Modal_close')]",
+        By.CSS_SELECTOR,
+        "section[class*='Modal_modal'] button[class*='close']",
     )
 
     # Overlay (подложка модального окна)

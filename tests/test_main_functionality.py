@@ -147,32 +147,38 @@ class TestMainFunctionality:
         """
         Тест проверяет увеличение счётчика при добавлении ингредиента
         1. Открываем главную страницу
-        2. Проверяем начальное состояние счётчика (0 или отсутствует)
+        2. Проверяем, что счётчик отсутствует (0)
         3. Перетаскиваем ингредиент в конструктор
-        4. Проверяем, что счётчик увеличился
+        4. Проверяем, что счётчик показывает правильное значение
         """
+        import time
+
         main_page = MainPage(driver)
 
         # Открываем главную страницу
         main_page.open_main_page(PAGES["main"])
 
-        # Получаем начальное значение счётчика
+        # Проверяем, что изначально счётчик отсутствует или равен 0
         initial_counter = main_page.get_first_ingredient_counter()
+        assert (
+            initial_counter == 0
+        ), f"Начальный счётчик должен быть 0, получено: {initial_counter}"
 
         # Перетаскиваем ингредиент в конструктор
         main_page.drag_ingredient_to_constructor(drag_and_drop_js)
 
-        # Ждём обновления счётчика
+        # Ждём обновления UI
+        time.sleep(2)
+
+        # Проверяем, что счётчик отображается
         assert (
             main_page.is_ingredient_counter_visible()
         ), "Счётчик ингредиента не отображается после добавления"
 
-        # Получаем новое значение счётчика
-        new_counter = main_page.get_first_ingredient_counter()
+        # Получаем текст счётчика
+        counter_text = main_page.get_first_ingredient_counter_text()
 
-        # Проверяем, что счётчик увеличился
-        # Для булок счётчик увеличивается на 2 (верх и низ)
-        assert new_counter > initial_counter, (
-            f"Счётчик не увеличился. Было: {initial_counter}, " f"стало: {new_counter}"
+        # Для булок счётчик увеличивается на 2 (верх и низ бургера)
+        assert counter_text == "2", (
+            f"Счётчик должен показывать '2' для булки, " f"получено: '{counter_text}'"
         )
-        assert new_counter >= 1, f"Счётчик должен быть >= 1, получено: {new_counter}"

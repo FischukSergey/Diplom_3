@@ -11,7 +11,7 @@ class StellarBurgersAPI:
     def __init__(self):
         self.base_url = API_ENDPOINTS
 
-    @allure.step("API: Создать пользователя с email: {user_data['email']}")
+    @allure.step("API: Создать пользователя")
     def create_user(self, user_data):
         """
         Создание пользователя через API
@@ -21,7 +21,7 @@ class StellarBurgersAPI:
         response = requests.post(self.base_url["register"], json=user_data)
         return response
 
-    @allure.step("API: Авторизовать пользователя с email: {login_data['email']}")
+    @allure.step("API: Авторизовать пользователя")
     def login_user(self, login_data):
         """
         Авторизация пользователя через API

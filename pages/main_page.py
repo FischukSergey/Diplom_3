@@ -50,11 +50,15 @@ class MainPage(BasePage):
         Перетащить первый ингредиент в конструктор
         :param drag_and_drop_script: JavaScript для drag and drop
         """
+        import time
+
         self.drag_and_drop_js(
             MainPageLocators.FIRST_BUN,
             MainPageLocators.DROP_TARGET,
             drag_and_drop_script,
         )
+        # Небольшое ожидание для обновления счётчика
+        time.sleep(1)
 
     @allure.step("Получить значение счётчика первого ингредиента")
     def get_first_ingredient_counter(self):
@@ -75,6 +79,14 @@ class MainPage(BasePage):
         return self.is_element_visible(
             MainPageLocators.FIRST_INGREDIENT_COUNTER, timeout=5
         )
+
+    @allure.step("Получить текст счётчика первого ингредиента")
+    def get_first_ingredient_counter_text(self):
+        """
+        Получить текст счётчика первого ингредиента как строку
+        :return: текст счётчика
+        """
+        return self.get_text(MainPageLocators.FIRST_INGREDIENT_COUNTER)
 
     @allure.step("Кликнуть на таб 'Булки'")
     def click_bun_tab(self):
@@ -99,7 +111,8 @@ class MainPage(BasePage):
     @allure.step("Проверить, что находимся на главной странице")
     def is_on_main_page(self):
         """Проверить, что находимся на главной странице"""
-        return self.is_element_visible(MainPageLocators.ORDER_BUTTON)
+        # Проверяем наличие таба "Булки" - он всегда есть на главной
+        return self.is_element_visible(MainPageLocators.BUN_TAB)
 
     @allure.step("Получить количество ингредиентов в конструкторе")
     def get_constructor_ingredients_count(self):

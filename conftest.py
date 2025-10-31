@@ -86,7 +86,7 @@ def driver(request, browser_name):
     yield driver
 
     # Сделать скриншот при падении теста
-    if request.node.rep_call.failed:
+    if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
         allure.attach(
             driver.get_screenshot_as_png(),
             name="screenshot_on_failure",

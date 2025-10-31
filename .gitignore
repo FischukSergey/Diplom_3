@@ -32,7 +32,8 @@ wheels/
 
 # Allure
 allure-results/
-#allure-report/
+allure-report/
+reports/
 
 # IDE
 .idea/

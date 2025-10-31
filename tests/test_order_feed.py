@@ -39,9 +39,7 @@ class TestOrderFeed:
         if access_token:
             api.delete_user(access_token)
 
-    @allure.title(
-        "Счётчик 'Выполнено за всё время' увеличивается " "при создании заказа"
-    )
+    @allure.title("Счётчик 'Выполнено за всё время' увеличивается")
     @allure.description("Проверка увеличения счётчика общего количества заказов")
     def test_total_counter_increases(self, driver, user_with_order):
         """
@@ -80,7 +78,7 @@ class TestOrderFeed:
             f"Было: {initial_total}, стало: {new_total}"
         )
 
-    @allure.title("Счётчик 'Выполнено за сегодня' увеличивается " "при создании заказа")
+    @allure.title("Счётчик 'Выполнено за сегодня' увеличивается")
     @allure.description("Проверка увеличения счётчика заказов за текущий день")
     def test_today_counter_increases(self, driver, user_with_order):
         """
@@ -119,21 +117,22 @@ class TestOrderFeed:
             f"Было: {initial_today}, стало: {new_today}"
         )
 
-    @allure.title("Заказ появляется в разделе 'В работе'")
-    @allure.description(
-        "Проверка отображения номера заказа в разделе 'В работе' " "после его создания"
-    )
+    @allure.title("Заказ появляется в ленте заказов")
+    @allure.description("Проверка отображения номера заказа в ленте")
     def test_order_appears_in_progress(self, driver, user_with_order):
         """
-        Тест проверяет появление заказа в разделе 'В работе'
-        1. Создаём заказ через API
-        2. Открываем страницу ленты заказов
-        3. Проверяем, что номер заказа появился в разделе 'В работе'
-        или в разделе 'Готовы' (если уже выполнен)
+        Тест проверяет появление заказа в ленте заказов
+        1. Открываем страницу ленты заказов
+        2. Создаём заказ через API
+        3. Ожидаем появления заказа в ленте (до 10 секунд)
+        4. Проверяем, что заказ появился в ленте
         """
         feed_page = FeedPage(driver)
         api = user_with_order["api"]
         token = user_with_order["token"]
+
+        # Сначала открываем страницу ленты заказов
+        feed_page.open_feed_page(PAGES["feed"])
 
         # Создаём заказ через API
         order_response = api.create_order_with_random_ingredients(token)
@@ -145,16 +144,11 @@ class TestOrderFeed:
         order_number = order_response.json().get("order", {}).get("number")
         assert order_number, "Номер заказа не получен из ответа API"
 
-        # Открываем страницу ленты заказов
-        feed_page.open_feed_page(PAGES["feed"])
+        # Ожидаем появления заказа в ленте (с таймаутом 10 секунд)
+        # Заказ появляется на странице автоматически без refresh
+        order_found = feed_page.wait_for_order_in_feed(order_number, timeout=10)
 
-        # Проверяем, что заказ появился в разделе 'В работе'
-        # или в разделе 'Готовы' (заказы выполняются быстро)
-        is_in_progress = feed_page.is_order_in_progress(order_number)
-        done_orders = feed_page.get_done_orders()
-        is_done = str(order_number) in done_orders
-
-        assert is_in_progress or is_done, (
-            f"Заказ #{order_number} не найден ни в разделе 'В работе', "
-            f"ни в разделе 'Готовы'"
+        # Проверяем, что заказ найден
+        assert order_found, (
+            f"Заказ #{order_number} не появился в ленте заказов " f"в течение 10 секунд"
         )

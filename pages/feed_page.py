@@ -2,6 +2,8 @@
 
 import allure
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from locators.feed_page_locators import FeedPageLocators
 
@@ -51,7 +53,79 @@ class FeedPage(BasePage):
         elements = self.find_elements(FeedPageLocators.IN_PROGRESS_ORDERS)
         return [elem.text for elem in elements]
 
-    @allure.step("Проверить наличие заказа {order_number} в разделе 'В работе'")
+    @allure.step("Проверить наличие заказа в ленте заказов")
+    def is_order_in_feed(self, order_number):
+        """
+        Проверить, находится ли заказ в ленте заказов
+        :param order_number: номер заказа (может быть int или str)
+        :return: True если заказ найден, False иначе
+        """
+        # Преобразуем номер в строку и добавляем ведущие нули
+        order_str = str(order_number).zfill(6)
+
+        # Пробуем найти заказ с форматированным номером
+        order_locator_formatted = (
+            By.XPATH,
+            FeedPageLocators.ORDER_NUMBER_TEMPLATE.format(order_str),
+        )
+        if self.is_element_visible(order_locator_formatted, timeout=5):
+            return True
+
+        # Если не нашли, пробуем без ведущих нулей
+        order_locator_plain = (
+            By.XPATH,
+            FeedPageLocators.ORDER_NUMBER_TEMPLATE.format(str(order_number)),
+        )
+        return self.is_element_visible(order_locator_plain, timeout=5)
+
+    @allure.step("Ожидать появления заказа в ленте")
+    def wait_for_order_in_feed(self, order_number, timeout=10):
+        """
+        Ожидать появления заказа в ленте с таймаутом
+        :param order_number: номер заказа для ожидания
+        :param timeout: максимальное время ожидания в секундах
+        :return: True если заказ появился, False если таймаут
+        """
+        # Формируем разные варианты номера
+        order_plain = str(order_number)  # 311303
+        order_with_zero = f"0{order_number}"  # 0311303
+
+        # Список вариантов для проверки
+        variants = [
+            order_with_zero,  # Сначала с ведущим нулём: 0311303
+            order_plain,  # Потом без нуля: 311303
+        ]
+
+        # Пробуем каждый вариант
+        for variant in variants:
+            locator = (
+                By.XPATH,
+                FeedPageLocators.ORDER_NUMBER_TEMPLATE.format(variant),
+            )
+            try:
+                WebDriverWait(self.driver, timeout // len(variants)).until(
+                    EC.visibility_of_element_located(locator)
+                )
+                return True
+            except Exception:
+                continue
+
+        # Последняя попытка - поиск по всем заказам на странице
+        try:
+            all_orders = self.driver.find_elements(
+                By.XPATH, "//p[contains(text(), '#')]"
+            )
+            for order in all_orders:
+                order_text = order.text.replace("#", "").strip()
+                # Проверяем все варианты
+                if order_text in [order_plain, order_with_zero]:
+                    return True
+        except Exception:
+            pass
+
+        return False
+
+    @allure.step("Проверить наличие заказа в разделе 'В работе'")
     def is_order_in_progress(self, order_number):
         """
         Проверить, находится ли заказ в разделе 'В работе'

@@ -59,14 +59,14 @@ class MainPageLocators:
     # Счётчики ингредиентов
     INGREDIENT_COUNTER = (
         By.XPATH,
-        "//p[contains(@class, 'counter_num')]",
+        ".//p[@class='counter_counter__num__3nue1']",
     )
 
     # Конкретный счётчик первого ингредиента
     FIRST_INGREDIENT_COUNTER = (
         By.XPATH,
         "(//a[contains(@class, 'BurgerIngredient')])[1]"
-        "//p[contains(@class, 'counter_num')]",
+        "//p[@class='counter_counter__num__3nue1']",
     )
 
     # Область конструктора (для перетаскивания)
