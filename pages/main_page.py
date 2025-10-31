@@ -80,15 +80,11 @@ class MainPage(BasePage):
         from selenium.webdriver.support.ui import WebDriverWait
         from selenium.webdriver.support import expected_conditions as EC
 
-        try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.text_to_be_present_in_element(
-                    MainPageLocators.FIRST_INGREDIENT_COUNTER, expected_value
-                )
+        return WebDriverWait(self.driver, timeout).until(
+            EC.text_to_be_present_in_element(
+                MainPageLocators.FIRST_INGREDIENT_COUNTER, expected_value
             )
-            return True
-        except Exception:
-            return False
+        )
 
     @allure.step("Проверить, что находимся на главной странице")
     def is_on_main_page(self):

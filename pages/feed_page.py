@@ -3,7 +3,6 @@
 import allure
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from locators.feed_page_locators import FeedPageLocators
 
@@ -48,49 +47,17 @@ class FeedPage(BasePage):
         Ожидать появления заказа в ленте с таймаутом
         :param order_number: номер заказа для ожидания
         :param timeout: максимальное время ожидания в секундах
-        :return: True если заказ появился, False если таймаут
+        :return: True если заказ появился
         """
-        # Формируем разные варианты номера
-        order_plain = str(order_number)  # 311303
-        order_with_zero = f"0{order_number}"  # 0311303
+        # Форматируем номер заказа до 7 символов с ведущими нулями
+        order_formatted = str(order_number).zfill(7)  # Например: 0311303
 
-        # Список вариантов для проверки
-        variants = [
-            order_with_zero,  # Сначала с ведущим нулём: 0311303
-            order_plain,  # Потом без нуля: 311303
-        ]
+        # Создаём кастомное условие для поиска заказа
+        def order_is_present(driver):
+            """Проверяет наличие заказа с форматированным номером"""
+            template = FeedPageLocators.ORDER_NUMBER_TEMPLATE
+            locator = template.format(order_formatted)
+            elements = driver.find_elements(By.XPATH, locator)
+            return len(elements) > 0 and elements[0].is_displayed()
 
-        # Пробуем каждый вариант
-        for variant in variants:
-            locator = (
-                By.XPATH,
-                FeedPageLocators.ORDER_NUMBER_TEMPLATE.format(variant),
-            )
-            try:
-                WebDriverWait(self.driver, timeout // len(variants)).until(
-                    EC.visibility_of_element_located(locator)
-                )
-                return True
-            except Exception:
-                continue
-
-        # Последняя попытка - поиск по всем заказам на странице
-        try:
-            all_orders = self.driver.find_elements(
-                By.XPATH, "//p[contains(text(), '#')]"
-            )
-            for order in all_orders:
-                order_text = order.text.replace("#", "").strip()
-                # Проверяем все варианты
-                if order_text in [order_plain, order_with_zero]:
-                    return True
-        except Exception:
-            pass
-
-        return False
-
-    @allure.step("Обновить страницу ленты заказов")
-    def refresh_feed_page(self):
-        """Обновить страницу"""
-        self.driver.refresh()
-        self.wait_for_page_load()
+        return WebDriverWait(self.driver, timeout).until(order_is_present)

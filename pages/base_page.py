@@ -2,7 +2,6 @@
 
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
 import allure
 
 
@@ -57,35 +56,21 @@ class BasePage:
     @allure.step("Проверить видимость элемента")
     def is_element_visible(self, locator, timeout=3):
         """Проверить видимость элемента"""
-        try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.visibility_of_element_located(locator)
-            )
-            return True
-        except TimeoutException:
-            return False
+        elements = self.driver.find_elements(*locator)
+        return len(elements) > 0 and elements[0].is_displayed()
 
     @allure.step("Проверить наличие элемента")
     def is_element_present(self, locator, timeout=3):
         """Проверить наличие элемента на странице"""
-        try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.presence_of_element_located(locator)
-            )
-            return True
-        except TimeoutException:
-            return False
+        elements = self.driver.find_elements(*locator)
+        return len(elements) > 0
 
     @allure.step("Ждать исчезновения элемента")
     def wait_for_element_to_disappear(self, locator, timeout=10):
         """Ждать исчезновения элемента"""
-        try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.invisibility_of_element_located(locator)
-            )
-            return True
-        except TimeoutException:
-            return False
+        return WebDriverWait(self.driver, timeout).until(
+            EC.invisibility_of_element_located(locator)
+        )
 
     @allure.step("Скроллить до элемента")
     def scroll_to_element(self, locator):
@@ -101,20 +86,12 @@ class BasePage:
     @allure.step("Ждать изменения URL")
     def wait_for_url_change(self, expected_url, timeout=10):
         """Ждать изменения URL на ожидаемый"""
-        try:
-            WebDriverWait(self.driver, timeout).until(EC.url_to_be(expected_url))
-            return True
-        except TimeoutException:
-            return False
+        return WebDriverWait(self.driver, timeout).until(EC.url_to_be(expected_url))
 
     @allure.step("Ждать, что URL содержит текст")
     def wait_for_url_contains(self, text, timeout=10):
         """Ждать, что URL содержит определенный текст"""
-        try:
-            WebDriverWait(self.driver, timeout).until(EC.url_contains(text))
-            return True
-        except TimeoutException:
-            return False
+        return WebDriverWait(self.driver, timeout).until(EC.url_contains(text))
 
     @allure.step("Выполнить drag and drop через JavaScript")
     def drag_and_drop_js(self, source_locator, target_locator, js_script):

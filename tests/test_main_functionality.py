@@ -166,10 +166,8 @@ class TestMainFunctionality:
         main_page.drag_ingredient_to_constructor(drag_and_drop_js)
 
         # Ожидаем, что счётчик примет значение "2" (для булки)
-        counter_appeared = main_page.wait_for_counter_value("2", timeout=10)
-        assert (
-            counter_appeared
-        ), "Счётчик не появился или не принял значение '2' в течение 10 секунд"
+        # Метод бросит исключение если таймаут, тест упадёт автоматически
+        main_page.wait_for_counter_value("2", timeout=10)
 
         # Проверяем, что счётчик отображается
         assert (

@@ -66,10 +66,7 @@ class TestOrderFeed:
             order_response.status_code == 200
         ), f"Не удалось создать заказ: {order_response.text}"
 
-        # Обновляем страницу для получения актуальных данных
-        feed_page.refresh_feed_page()
-
-        # Получаем новое значение счётчика
+        # Получаем новое значение счётчика (обновляется автоматически)
         new_total = feed_page.get_total_orders_counter()
 
         # Проверяем, что счётчик увеличился
@@ -105,10 +102,7 @@ class TestOrderFeed:
             order_response.status_code == 200
         ), f"Не удалось создать заказ: {order_response.text}"
 
-        # Обновляем страницу для получения актуальных данных
-        feed_page.refresh_feed_page()
-
-        # Получаем новое значение счётчика
+        # Получаем новое значение счётчика (обновляется автоматически)
         new_today = feed_page.get_today_orders_counter()
 
         # Проверяем, что счётчик увеличился
@@ -146,9 +140,5 @@ class TestOrderFeed:
 
         # Ожидаем появления заказа в ленте (с таймаутом 10 секунд)
         # Заказ появляется на странице автоматически без refresh
-        order_found = feed_page.wait_for_order_in_feed(order_number, timeout=10)
-
-        # Проверяем, что заказ найден
-        assert order_found, (
-            f"Заказ #{order_number} не появился в ленте заказов " f"в течение 10 секунд"
-        )
+        # Метод бросит исключение если заказ не появится, тест упадёт
+        feed_page.wait_for_order_in_feed(order_number, timeout=10)

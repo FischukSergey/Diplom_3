@@ -58,26 +58,6 @@ class StellarBurgersAPI:
         response = requests.post(self.base_url["orders"], json=data, headers=headers)
         return response
 
-    @allure.step("API: Получить все заказы")
-    def get_all_orders(self):
-        """
-        Получение всех заказов через API
-        :return: response object
-        """
-        response = requests.get(self.base_url["all_orders"])
-        return response
-
-    @allure.step("API: Получить заказы пользователя")
-    def get_user_orders(self, access_token):
-        """
-        Получение заказов конкретного пользователя через API
-        :param access_token: токен авторизации
-        :return: response object
-        """
-        headers = {"Authorization": access_token}
-        response = requests.get(self.base_url["orders"], headers=headers)
-        return response
-
     @allure.step("API: Получить список ингредиентов")
     def get_ingredients(self):
         """
@@ -87,17 +67,7 @@ class StellarBurgersAPI:
         response = requests.get(self.base_url["ingredients"])
         return response
 
-    @allure.step("API: Получить данные пользователя")
-    def get_user_data(self, access_token):
-        """
-        Получение данных пользователя через API
-        :param access_token: токен авторизации
-        :return: response object
-        """
-        headers = {"Authorization": access_token}
-        response = requests.get(self.base_url["user"], headers=headers)
-        return response
-
+    @allure.step("API: Получить ID ингредиентов по типу")
     def get_ingredient_ids_by_type(self, ingredient_type, count=1):
         """
         Получить ID ингредиентов по типу
@@ -114,6 +84,7 @@ class StellarBurgersAPI:
             return filtered[:count]
         return []
 
+    @allure.step("API: Создать заказ со случайными ингредиентами")
     def create_order_with_random_ingredients(self, access_token):
         """
         Создать заказ со случайными ингредиентами
