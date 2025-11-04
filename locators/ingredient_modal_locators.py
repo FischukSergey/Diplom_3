@@ -12,6 +12,12 @@ class IngredientModalLocators:
         "//section[contains(@class, 'Modal_modal')]",
     )
 
+    # Overlay модального окна (для проверки закрытия)
+    MODAL_OVERLAY = (
+        By.CSS_SELECTOR,
+        "div[class*='Modal_modal_overlay']",
+    )
+
     # Заголовок "Детали ингредиента"
     MODAL_TITLE = (
         By.XPATH,

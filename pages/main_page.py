@@ -3,6 +3,7 @@
 import allure
 from pages.base_page import BasePage
 from locators.main_page_locators import MainPageLocators
+from locators.ingredient_modal_locators import IngredientModalLocators
 
 
 class MainPage(BasePage):
@@ -13,6 +14,10 @@ class MainPage(BasePage):
         """Открыть главную страницу"""
         self.open(url)
         self.wait_for_page_load()
+        # Ждём закрытия модальных окон, если они есть (важно для Firefox)
+        self.wait_for_element_to_disappear(
+            IngredientModalLocators.MODAL_OVERLAY, timeout=10
+        )
 
     @allure.step("Кликнуть на кнопку 'Конструктор'")
     def click_constructor_button(self):
@@ -27,6 +32,10 @@ class MainPage(BasePage):
     @allure.step("Кликнуть на первый ингредиент (булка)")
     def click_first_ingredient(self):
         """Кликнуть на первый ингредиент для открытия модального окна"""
+        # Ждём, что модальное окно закрыто (важно для Firefox)
+        self.wait_for_element_to_disappear(
+            IngredientModalLocators.MODAL_OVERLAY, timeout=5
+        )
         self.click_element(MainPageLocators.FIRST_BUN)
 
     @allure.step("Перетащить ингредиент в конструктор")
