@@ -36,7 +36,9 @@ class MainPage(BasePage):
         self.wait_for_element_to_disappear(
             IngredientModalLocators.MODAL_OVERLAY, timeout=5
         )
-        self.click_element(MainPageLocators.FIRST_BUN)
+        # Используем JavaScript клик для надежности
+        ingredient = self.find_element(MainPageLocators.FIRST_BUN)
+        self.driver.execute_script("arguments[0].click();", ingredient)
 
     @allure.step("Перетащить ингредиент в конструктор")
     def drag_ingredient_to_constructor(self):
@@ -92,7 +94,9 @@ class MainPage(BasePage):
     @allure.step("Кликнуть на кнопку 'Личный Кабинет'")
     def click_account_button(self):
         """Кликнуть на кнопку Личный Кабинет в навигации"""
-        self.click_element(MainPageLocators.ACCOUNT_BUTTON)
+        # Используем JavaScript клик для надежности (может быть overlay)
+        element = self.find_element(MainPageLocators.ACCOUNT_BUTTON)
+        self.driver.execute_script("arguments[0].click();", element)
 
     @allure.step("Ввести email: {email}")
     def input_email(self, email):
@@ -107,7 +111,9 @@ class MainPage(BasePage):
     @allure.step("Кликнуть на кнопку 'Войти'")
     def click_login_button(self):
         """Кликнуть на кнопку Войти на странице логина"""
-        self.click_element(MainPageLocators.LOGIN_BUTTON)
+        # Используем JavaScript клик для надежности
+        login_button = self.find_element(MainPageLocators.LOGIN_BUTTON)
+        self.driver.execute_script("arguments[0].click();", login_button)
 
     @allure.step("Войти в систему с email: {email}")
     def login(self, email, password):
@@ -161,8 +167,9 @@ class MainPage(BasePage):
         """
         from selenium.webdriver.support.ui import WebDriverWait
 
-        # Нажимаем кнопку "Оформить заказ"
-        self.click_element(MainPageLocators.ORDER_BUTTON)
+        # Нажимаем кнопку "Оформить заказ" через JavaScript для надежности
+        order_button = self.find_element(MainPageLocators.ORDER_BUTTON)
+        self.driver.execute_script("arguments[0].click();", order_button)
 
         # Ждем появления модального окна с номером заказа
         self.wait_for_element_to_appear(MainPageLocators.ORDER_NUMBER, timeout=30)
