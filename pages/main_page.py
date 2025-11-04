@@ -1,6 +1,8 @@
 """Page Object для главной страницы (конструктор)"""
 
 import allure
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from locators.main_page_locators import MainPageLocators
 from locators.ingredient_modal_locators import IngredientModalLocators
@@ -148,8 +150,6 @@ class MainPage(BasePage):
     @allure.step("Закрыть модальное окно")
     def close_modal(self):
         """Закрыть модальное окно используя JavaScript"""
-        from locators.ingredient_modal_locators import IngredientModalLocators
-
         # Используем JavaScript для клика по кнопке закрытия
         close_button = self.find_element(MainPageLocators.CLOSE_MODAL_BUTTON)
         self.driver.execute_script("arguments[0].click();", close_button)
@@ -165,8 +165,6 @@ class MainPage(BasePage):
         Предполагается, что ингредиенты уже добавлены в конструктор
         :return: номер заказа
         """
-        from selenium.webdriver.support.ui import WebDriverWait
-
         # Нажимаем кнопку "Оформить заказ" через JavaScript для надежности
         order_button = self.find_element(MainPageLocators.ORDER_BUTTON)
         self.driver.execute_script("arguments[0].click();", order_button)
@@ -199,9 +197,6 @@ class MainPage(BasePage):
         :param locator: локатор элемента
         :param timeout: максимальное время ожидания
         """
-        from selenium.webdriver.support import expected_conditions as EC
-        from selenium.webdriver.support.ui import WebDriverWait
-
         WebDriverWait(self.driver, timeout).until(
             EC.visibility_of_element_located(locator)
         )
