@@ -59,7 +59,8 @@ def pytest_runtest_makereport(item, call):
 @pytest.fixture(scope="function")
 def user_with_order():
     """
-    Фикстура создания пользователя и заказа через API
+    Фикстура создания пользователя через API
+    (без создания заказа - заказ создается через UI в тестах)
     :return: данные пользователя и API клиент
     """
     api = StellarBurgersAPI()

@@ -2,6 +2,7 @@
 
 import allure
 from pages.feed_page import FeedPage
+from pages.main_page import MainPage
 from urls import PAGES
 
 
@@ -17,13 +18,13 @@ class TestOrderFeed:
         Тест проверяет увеличение счётчика 'Выполнено за всё время'
         1. Открываем страницу ленты заказов
         2. Получаем текущее значение счётчика
-        3. Создаём новый заказ через API
-        4. Обновляем страницу
+        3. Входим в систему и создаём новый заказ через UI
+        4. Переходим на страницу ленты заказов
         5. Проверяем, что счётчик увеличился
         """
+        main_page = MainPage(driver)
         feed_page = FeedPage(driver)
-        api = user_with_order["api"]
-        token = user_with_order["token"]
+        user_data = user_with_order["user_data"]
 
         # Открываем страницу ленты заказов
         feed_page.open_feed_page(PAGES["feed"])
@@ -31,11 +32,16 @@ class TestOrderFeed:
         # Получаем начальное значение счётчика
         initial_total = feed_page.get_total_orders_counter()
 
-        # Создаём заказ через API
-        order_response = api.create_order_with_random_ingredients(token)
-        assert (
-            order_response.status_code == 200
-        ), f"Не удалось создать заказ: {order_response.text}"
+        # Открываем главную страницу
+        main_page.open_main_page(PAGES["main"])
+
+        # Логинимся и создаём заказ через UI
+        main_page.login(user_data["email"], user_data["password"])
+        main_page.create_full_order_ui()
+
+        # Переходим на страницу ленты заказов
+        main_page.click_feed_button()
+        feed_page.wait_for_url_contains("feed")
 
         # Получаем новое значение счётчика (обновляется автоматически)
         new_total = feed_page.get_total_orders_counter()
@@ -53,13 +59,13 @@ class TestOrderFeed:
         Тест проверяет увеличение счётчика 'Выполнено за сегодня'
         1. Открываем страницу ленты заказов
         2. Получаем текущее значение счётчика
-        3. Создаём новый заказ через API
-        4. Обновляем страницу
+        3. Входим в систему и создаём новый заказ через UI
+        4. Переходим на страницу ленты заказов
         5. Проверяем, что счётчик увеличился
         """
+        main_page = MainPage(driver)
         feed_page = FeedPage(driver)
-        api = user_with_order["api"]
-        token = user_with_order["token"]
+        user_data = user_with_order["user_data"]
 
         # Открываем страницу ленты заказов
         feed_page.open_feed_page(PAGES["feed"])
@@ -67,11 +73,16 @@ class TestOrderFeed:
         # Получаем начальное значение счётчика
         initial_today = feed_page.get_today_orders_counter()
 
-        # Создаём заказ через API
-        order_response = api.create_order_with_random_ingredients(token)
-        assert (
-            order_response.status_code == 200
-        ), f"Не удалось создать заказ: {order_response.text}"
+        # Открываем главную страницу
+        main_page.open_main_page(PAGES["main"])
+
+        # Логинимся и создаём заказ через UI
+        main_page.login(user_data["email"], user_data["password"])
+        main_page.create_full_order_ui()
+
+        # Переходим на страницу ленты заказов
+        main_page.click_feed_button()
+        feed_page.wait_for_url_contains("feed")
 
         # Получаем новое значение счётчика (обновляется автоматически)
         new_today = feed_page.get_today_orders_counter()
@@ -83,31 +94,33 @@ class TestOrderFeed:
         )
 
     @allure.title("Заказ появляется в ленте заказов")
-    @allure.description("Проверка отображения номера заказа в ленте")
+    @allure.description("Проверка создания заказа через UI и отображения в ленте")
     def test_order_appears_in_progress(self, driver, user_with_order):
         """
         Тест проверяет появление заказа в ленте заказов
-        1. Открываем страницу ленты заказов
-        2. Создаём заказ через API
-        3. Ожидаем появления заказа в ленте (до 10 секунд)
-        4. Проверяем, что заказ появился в ленте
+        1. Входим в систему через UI
+        2. Создаём заказ через UI и получаем его номер
+        3. Переходим на страницу ленты заказов
+        4. Ожидаем появления заказа в ленте по номеру
         """
+        main_page = MainPage(driver)
         feed_page = FeedPage(driver)
-        api = user_with_order["api"]
-        token = user_with_order["token"]
+        user_data = user_with_order["user_data"]
 
-        # Сначала открываем страницу ленты заказов
-        feed_page.open_feed_page(PAGES["feed"])
+        # Открываем главную страницу
+        main_page.open_main_page(PAGES["main"])
 
-        # Создаём заказ через API
-        order_response = api.create_order_with_random_ingredients(token)
-        assert (
-            order_response.status_code == 200
-        ), f"Не удалось создать заказ: {order_response.text}"
+        # Логинимся и создаём заказ через UI
+        main_page.login(user_data["email"], user_data["password"])
+        order_number_text = main_page.create_full_order_ui()
 
-        # Получаем номер заказа
-        order_number = order_response.json().get("order", {}).get("number")
-        assert order_number, "Номер заказа не получен из ответа API"
+        # Проверяем, что номер заказа получен
+        assert order_number_text, "Номер заказа не получен из UI"
 
-        # Ожидаем появления заказа в ленте (с таймаутом 10 секунд)
-        feed_page.wait_for_order_in_feed(order_number, timeout=10)
+        # Переходим на страницу ленты заказов
+        main_page.click_feed_button()
+        feed_page.wait_for_url_contains("feed")
+
+        # Ожидаем появления заказа в ленте по его номеру
+        # Метод wait_for_order_in_feed принимает строку и сам извлечет цифры
+        feed_page.wait_for_order_in_feed(order_number_text, timeout=15)

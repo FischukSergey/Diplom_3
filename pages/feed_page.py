@@ -43,12 +43,16 @@ class FeedPage(BasePage):
     def wait_for_order_in_feed(self, order_number, timeout=10):
         """
         Ожидать появления заказа в ленте с таймаутом
-        :param order_number: номер заказа для ожидания
+        :param order_number: номер заказа для ожидания (число или строка)
         :param timeout: максимальное время ожидания в секундах
         :return: True если заказ появился
         """
-        # Форматируем номер заказа до 7 символов с ведущими нулями
-        order_formatted = str(order_number).zfill(7)  # Например: 0311303
+        # Если передана строка, пытаемся извлечь только цифры
+        if isinstance(order_number, str):
+            order_number = int("".join(filter(str.isdigit, order_number)))
+
+        # Форматируем номер заказа до 7 цифр с ведущими нулями
+        order_formatted = str(order_number).zfill(7)  # Например: 0313704
 
         # Создаём кастомное условие для поиска заказа
         def order_is_present(driver):
@@ -57,7 +61,9 @@ class FeedPage(BasePage):
             locator = template.format(order_formatted)
             # Используем метод BasePage для поиска элементов
             elements = self.find_elements_by_xpath(locator)
-            return len(elements) > 0 and elements[0].is_displayed()
+            if len(elements) > 0:
+                return elements[0].is_displayed()
+            return False
 
         # Используем метод BasePage для ожидания условия
         return self.wait_for_condition(order_is_present, timeout)

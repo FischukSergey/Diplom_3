@@ -88,3 +88,133 @@ class MainPage(BasePage):
         """Проверить, что находимся на главной странице"""
         # Проверяем наличие таба "Булки" - он всегда есть на главной
         return self.is_element_visible(MainPageLocators.BUN_TAB)
+
+    @allure.step("Кликнуть на кнопку 'Личный Кабинет'")
+    def click_account_button(self):
+        """Кликнуть на кнопку Личный Кабинет в навигации"""
+        self.click_element(MainPageLocators.ACCOUNT_BUTTON)
+
+    @allure.step("Ввести email: {email}")
+    def input_email(self, email):
+        """Ввести email в поле на странице логина"""
+        self.input_text(MainPageLocators.EMAIL_INPUT, email)
+
+    @allure.step("Ввести пароль")
+    def input_password(self, password):
+        """Ввести пароль в поле на странице логина"""
+        self.input_text(MainPageLocators.PASSWORD_INPUT, password)
+
+    @allure.step("Кликнуть на кнопку 'Войти'")
+    def click_login_button(self):
+        """Кликнуть на кнопку Войти на странице логина"""
+        self.click_element(MainPageLocators.LOGIN_BUTTON)
+
+    @allure.step("Войти в систему с email: {email}")
+    def login(self, email, password):
+        """
+        Войти в систему через UI
+        :param email: email пользователя
+        :param password: пароль пользователя
+        """
+        # Открываем главную страницу (если еще не открыта)
+        current_url = self.get_current_url()
+        if "login" not in current_url:
+            self.click_account_button()
+            # Ждем перехода на страницу логина
+            self.wait_for_url_contains("login", timeout=10)
+
+        # Вводим данные и логинимся
+        self.input_email(email)
+        self.input_password(password)
+        self.click_login_button()
+
+        # Ждем возврата на главную страницу
+        self.wait_for_page_load()
+
+    @allure.step("Добавить ингредиент в конструктор")
+    def add_ingredient_to_constructor(self, ingredient_locator):
+        """
+        Добавить ингредиент в конструктор (перетаскиванием)
+        :param ingredient_locator: локатор ингредиента
+        """
+        self.drag_and_drop_js(ingredient_locator, MainPageLocators.DROP_TARGET)
+
+    @allure.step("Закрыть модальное окно")
+    def close_modal(self):
+        """Закрыть модальное окно используя JavaScript"""
+        from locators.ingredient_modal_locators import IngredientModalLocators
+
+        # Используем JavaScript для клика по кнопке закрытия
+        close_button = self.find_element(MainPageLocators.CLOSE_MODAL_BUTTON)
+        self.driver.execute_script("arguments[0].click();", close_button)
+        # Ждем, пока модальное окно исчезнет
+        self.wait_for_element_to_disappear(
+            IngredientModalLocators.MODAL_OVERLAY, timeout=5
+        )
+
+    @allure.step("Создать заказ через UI")
+    def create_order_ui(self):
+        """
+        Создать заказ через UI (нажать кнопку Оформить заказ)
+        Предполагается, что ингредиенты уже добавлены в конструктор
+        :return: номер заказа
+        """
+        from selenium.webdriver.support.ui import WebDriverWait
+
+        # Нажимаем кнопку "Оформить заказ"
+        self.click_element(MainPageLocators.ORDER_BUTTON)
+
+        # Ждем появления модального окна с номером заказа
+        self.wait_for_element_to_appear(MainPageLocators.ORDER_NUMBER, timeout=30)
+
+        # Ждем, пока номер заказа изменится с "9999" на реальный
+        # (9999 - это временное значение во время создания заказа)
+        def order_number_changed(driver):
+            """Проверяет, что номер заказа изменился с 9999"""
+            order_text = self.get_text(MainPageLocators.ORDER_NUMBER)
+            # Номер заказа должен быть не "9999" и не пустым
+            return order_text and order_text != "9999"
+
+        WebDriverWait(self.driver, 30).until(order_number_changed)
+
+        # Получаем реальный номер заказа из модального окна
+        order_number_text = self.get_text(MainPageLocators.ORDER_NUMBER)
+
+        # Закрываем модальное окно
+        self.close_modal()
+
+        return order_number_text
+
+    @allure.step("Ожидать появления элемента")
+    def wait_for_element_to_appear(self, locator, timeout=10):
+        """
+        Ждать появления элемента на странице
+        :param locator: локатор элемента
+        :param timeout: максимальное время ожидания
+        """
+        from selenium.webdriver.support import expected_conditions as EC
+        from selenium.webdriver.support.ui import WebDriverWait
+
+        WebDriverWait(self.driver, timeout).until(
+            EC.visibility_of_element_located(locator)
+        )
+
+    @allure.step("Создать полноценный заказ с ингредиентами через UI")
+    def create_full_order_ui(self):
+        """
+        Создать полноценный заказ через UI:
+        1. Добавить булку в конструктор
+        2. Добавить соус в конструктор
+        3. Добавить начинку в конструктор
+        4. Нажать кнопку "Оформить заказ"
+        5. Получить номер заказа
+        :return: номер заказа (строка)
+        """
+        # Добавляем ингредиенты в конструктор
+        self.add_ingredient_to_constructor(MainPageLocators.FIRST_BUN)
+        self.add_ingredient_to_constructor(MainPageLocators.FIRST_SAUCE)
+        self.add_ingredient_to_constructor(MainPageLocators.FIRST_MAIN)
+
+        # Создаем заказ и получаем номер
+        order_number = self.create_order_ui()
+        return order_number
