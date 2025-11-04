@@ -3,6 +3,8 @@
 import pytest
 import allure
 from helpers.driver_factory import DriverFactory
+from helpers.api_helpers import StellarBurgersAPI
+from data import TestData
 
 
 def pytest_addoption(parser):
@@ -52,3 +54,30 @@ def pytest_runtest_makereport(item, call):
     outcome = yield
     rep = outcome.get_result()
     setattr(item, f"rep_{rep.when}", rep)
+
+
+@pytest.fixture(scope="function")
+def user_with_order():
+    """
+    Фикстура создания пользователя и заказа через API
+    :return: данные пользователя и API клиент
+    """
+    api = StellarBurgersAPI()
+
+    # Генерируем данные пользователя
+    user_data = TestData.generate_user_data()
+
+    # Создаём пользователя
+    response = api.create_user(user_data)
+    assert (
+        response.status_code == 200
+    ), f"Не удалось создать пользователя: {response.text}"
+
+    # Получаем токен
+    access_token = response.json().get("accessToken")
+
+    yield {"user_data": user_data, "api": api, "token": access_token}
+
+    # Удаляем пользователя после теста
+    if access_token:
+        api.delete_user(access_token)

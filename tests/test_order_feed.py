@@ -1,10 +1,7 @@
 """Тесты ленты заказов Stellar Burgers"""
 
 import allure
-import pytest
 from pages.feed_page import FeedPage
-from helpers.api_helpers import StellarBurgersAPI
-from data import TestData
 from urls import PAGES
 
 
@@ -12,32 +9,6 @@ from urls import PAGES
 @allure.story("Счётчики и отображение заказов")
 class TestOrderFeed:
     """Тесты функциональности ленты заказов"""
-
-    @pytest.fixture(scope="function")
-    def user_with_order(self):
-        """
-        Фикстура создания пользователя и заказа через API
-        :return: данные пользователя и API клиент
-        """
-        api = StellarBurgersAPI()
-
-        # Генерируем данные пользователя
-        user_data = TestData.generate_user_data()
-
-        # Создаём пользователя
-        response = api.create_user(user_data)
-        assert (
-            response.status_code == 200
-        ), f"Не удалось создать пользователя: {response.text}"
-
-        # Получаем токен
-        access_token = response.json().get("accessToken")
-
-        yield {"user_data": user_data, "api": api, "token": access_token}
-
-        # Удаляем пользователя после теста
-        if access_token:
-            api.delete_user(access_token)
 
     @allure.title("Счётчик 'Выполнено за всё время' увеличивается")
     @allure.description("Проверка увеличения счётчика общего количества заказов")
