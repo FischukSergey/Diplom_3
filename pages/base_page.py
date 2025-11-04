@@ -8,6 +8,53 @@ import allure
 class BasePage:
     """Базовый класс для всех Page Object классов"""
 
+    # JavaScript для drag-and-drop (необходим для Firefox)
+    DRAG_AND_DROP_JS = """
+    function simulateDragDrop(sourceNode, destinationNode) {
+        var EVENT_TYPES = {
+            DRAG_END: 'dragend',
+            DRAG_START: 'dragstart',
+            DROP: 'drop'
+        }
+
+        function createCustomEvent(type) {
+            var event = new CustomEvent("CustomEvent")
+            event.initCustomEvent(type, true, true, null)
+            event.dataTransfer = {
+                data: {},
+                setData: function(type, val) {
+                    this.data[type] = val
+                },
+                getData: function(type) {
+                    return this.data[type]
+                }
+            }
+            return event
+        }
+
+        function dispatchEvent(node, type, event) {
+            if (node.dispatchEvent) {
+                return node.dispatchEvent(event)
+            }
+            if (node.fireEvent) {
+                return node.fireEvent("on" + type, event)
+            }
+        }
+
+        var event = createCustomEvent(EVENT_TYPES.DRAG_START)
+        dispatchEvent(sourceNode, EVENT_TYPES.DRAG_START, event)
+
+        var dropEvent = createCustomEvent(EVENT_TYPES.DROP)
+        dropEvent.dataTransfer = event.dataTransfer
+        dispatchEvent(destinationNode, EVENT_TYPES.DROP, dropEvent)
+
+        var dragEndEvent = createCustomEvent(EVENT_TYPES.DRAG_END)
+        dragEndEvent.dataTransfer = event.dataTransfer
+        dispatchEvent(sourceNode, EVENT_TYPES.DRAG_END, dragEndEvent)
+    }
+    simulateDragDrop(arguments[0], arguments[1]);
+    """
+
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
@@ -94,17 +141,16 @@ class BasePage:
         return WebDriverWait(self.driver, timeout).until(EC.url_contains(text))
 
     @allure.step("Выполнить drag and drop через JavaScript")
-    def drag_and_drop_js(self, source_locator, target_locator, js_script):
+    def drag_and_drop_js(self, source_locator, target_locator):
         """
         Выполнить drag and drop с использованием JavaScript
         Необходимо для корректной работы в Firefox
         :param source_locator: локатор элемента источника
         :param target_locator: локатор элемента назначения
-        :param js_script: JavaScript код для drag and drop
         """
         source = self.find_element(source_locator)
         target = self.find_element(target_locator)
-        self.driver.execute_script(js_script, source, target)
+        self.driver.execute_script(self.DRAG_AND_DROP_JS, source, target)
 
     @allure.step("Получить значение атрибута элемента")
     def get_attribute(self, locator, attribute_name, timeout=10):

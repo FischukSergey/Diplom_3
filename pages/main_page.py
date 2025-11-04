@@ -30,16 +30,9 @@ class MainPage(BasePage):
         self.click_element(MainPageLocators.FIRST_BUN)
 
     @allure.step("Перетащить ингредиент в конструктор")
-    def drag_ingredient_to_constructor(self, drag_and_drop_script):
-        """
-        Перетащить первый ингредиент в конструктор
-        :param drag_and_drop_script: JavaScript для drag and drop
-        """
-        self.drag_and_drop_js(
-            MainPageLocators.FIRST_BUN,
-            MainPageLocators.DROP_TARGET,
-            drag_and_drop_script,
-        )
+    def drag_ingredient_to_constructor(self):
+        """Перетащить первый ингредиент в конструктор"""
+        self.drag_and_drop_js(MainPageLocators.FIRST_BUN, MainPageLocators.DROP_TARGET)
 
     @allure.step("Получить значение счётчика первого ингредиента")
     def get_first_ingredient_counter(self):

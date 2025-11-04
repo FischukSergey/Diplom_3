@@ -31,9 +31,9 @@ wheels/
 .cache/
 
 # Allure
-# allure-results/
-# allure-report/
-# reports/
+allure-results/
+allure-report/
+reports/
 
 # IDE
 .idea/
