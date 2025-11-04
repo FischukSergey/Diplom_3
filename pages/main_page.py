@@ -1,8 +1,6 @@
 """Page Object для главной страницы (конструктор)"""
 
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from locators.main_page_locators import MainPageLocators
 from locators.ingredient_modal_locators import IngredientModalLocators
@@ -170,7 +168,7 @@ class MainPage(BasePage):
         self.driver.execute_script("arguments[0].click();", order_button)
 
         # Ждем появления модального окна с номером заказа
-        self.wait_for_element_to_appear(MainPageLocators.ORDER_NUMBER, timeout=30)
+        self.find_element(MainPageLocators.ORDER_NUMBER, timeout=30)
 
         # Ждем, пока номер заказа изменится с "9999" на реальный
         # (9999 - это временное значение во время создания заказа)
@@ -180,7 +178,7 @@ class MainPage(BasePage):
             # Номер заказа должен быть не "9999" и не пустым
             return order_text and order_text != "9999"
 
-        WebDriverWait(self.driver, 30).until(order_number_changed)
+        self.wait_for_condition(order_number_changed, timeout=30)
 
         # Получаем реальный номер заказа из модального окна
         order_number_text = self.get_text(MainPageLocators.ORDER_NUMBER)
@@ -189,17 +187,6 @@ class MainPage(BasePage):
         self.close_modal()
 
         return order_number_text
-
-    @allure.step("Ожидать появления элемента")
-    def wait_for_element_to_appear(self, locator, timeout=10):
-        """
-        Ждать появления элемента на странице
-        :param locator: локатор элемента
-        :param timeout: максимальное время ожидания
-        """
-        WebDriverWait(self.driver, timeout).until(
-            EC.visibility_of_element_located(locator)
-        )
 
     @allure.step("Создать полноценный заказ с ингредиентами через UI")
     def create_full_order_ui(self):
