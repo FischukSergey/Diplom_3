@@ -1,5 +1,6 @@
 """Базовый класс для всех страниц"""
 
+from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import allure
@@ -117,6 +118,38 @@ class BasePage:
         """Ждать исчезновения элемента"""
         return WebDriverWait(self.driver, timeout).until(
             EC.invisibility_of_element_located(locator)
+        )
+
+    @allure.step("Ждать выполнения кастомного условия")
+    def wait_for_condition(self, condition, timeout=10):
+        """
+        Ждать выполнения кастомного условия
+        :param condition: функция-условие, принимающая driver
+        :param timeout: максимальное время ожидания
+        :return: результат выполнения условия
+        """
+        return WebDriverWait(self.driver, timeout).until(condition)
+
+    @allure.step("Найти элементы по динамическому локатору")
+    def find_elements_by_xpath(self, xpath):
+        """
+        Найти элементы по XPath
+        :param xpath: строка XPath
+        :return: список найденных элементов
+        """
+        return self.driver.find_elements(By.XPATH, xpath)
+
+    @allure.step("Ждать появления текста в элементе")
+    def wait_for_text_in_element(self, locator, text, timeout=10):
+        """
+        Ждать появления определённого текста в элементе
+        :param locator: локатор элемента
+        :param text: ожидаемый текст
+        :param timeout: максимальное время ожидания
+        :return: True если текст появился
+        """
+        return WebDriverWait(self.driver, timeout).until(
+            EC.text_to_be_present_in_element(locator, text)
         )
 
     @allure.step("Скроллить до элемента")

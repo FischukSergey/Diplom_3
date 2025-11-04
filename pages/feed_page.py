@@ -1,8 +1,6 @@
 """Page Object для страницы ленты заказов"""
 
 import allure
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from pages.base_page import BasePage
 from locators.feed_page_locators import FeedPageLocators
 
@@ -57,7 +55,9 @@ class FeedPage(BasePage):
             """Проверяет наличие заказа с форматированным номером"""
             template = FeedPageLocators.ORDER_NUMBER_TEMPLATE
             locator = template.format(order_formatted)
-            elements = driver.find_elements(By.XPATH, locator)
+            # Используем метод BasePage для поиска элементов
+            elements = self.find_elements_by_xpath(locator)
             return len(elements) > 0 and elements[0].is_displayed()
 
-        return WebDriverWait(self.driver, timeout).until(order_is_present)
+        # Используем метод BasePage для ожидания условия
+        return self.wait_for_condition(order_is_present, timeout)

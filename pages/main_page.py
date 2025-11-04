@@ -79,13 +79,8 @@ class MainPage(BasePage):
         :param timeout: максимальное время ожидания в секундах
         :return: True если счётчик достиг нужного значения
         """
-        from selenium.webdriver.support.ui import WebDriverWait
-        from selenium.webdriver.support import expected_conditions as EC
-
-        return WebDriverWait(self.driver, timeout).until(
-            EC.text_to_be_present_in_element(
-                MainPageLocators.FIRST_INGREDIENT_COUNTER, expected_value
-            )
+        return self.wait_for_text_in_element(
+            MainPageLocators.FIRST_INGREDIENT_COUNTER, expected_value, timeout
         )
 
     @allure.step("Проверить, что находимся на главной странице")
